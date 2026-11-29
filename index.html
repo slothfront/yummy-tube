@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YUMMY TUBE</title>
+<meta name="theme-color" content="#ede0c4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   中身（レシピ）：ここだけ直せば増える。足すときは配列の先頭に1件。
+   ing の q＝基準の人数（base）での量。数のないもの（適量・少々）は q を書かない。
+   pre:1 は「大さじ1/2」のように単位が前に来るもの。q2/u2 は「2枚（600g）」の（ ）側。
+   steps の at＝動画の時刻（押すとその場面から開く）。kw＝検索で引っかけたい言い方（鶏肉・チキン など）。
+   ===================================================================== */
+const RECIPES = [
+  {
+    id: 'Tt4pLP3FWgE',
+    name: '塩麹チキンソテー',
+    kind: '肉',
+    by: 'みすずのほっこりおうちごはん',
+    video: 'Tt4pLP3FWgE',
+    title: '鶏もも肉の塩麹漬け焼き【塩麹チキンソテー】',
+    base: 2,
+    time: '漬け30分〜ひと晩＋焼き20分＋休ませ10分',
+    added: '2026-11-29',
+    kw: '鶏肉 とり肉 チキン 塩こうじ しおこうじ 鶏もも',
+    ing: [
+      { n: '鶏もも肉', q: 2, u: '枚', q2: 600, u2: 'g', m: '皮付き。筋と余分な脂を取る' },
+      { n: '塩麹', q: 60, u: 'g', m: '肉の重さの約10%' },
+      { n: '油', q: 0.5, u: '大さじ', pre: 1, m: 'フライパンで焼くときだけ' },
+      { n: '付け合わせの野菜', u: '適量', m: 'レタス・キャベツ・きゅうり・にんじん・プチトマト・大葉（動画に分量なし）' }
+    ],
+    steps: [
+      { t: '鶏肉の筋と余分な脂を取る（皮は外してもよい）。皮目全体にフォークで穴をあける＝味がしみる', at: '2:54' },
+      { t: 'ポリ袋に鶏肉と塩麹を入れ、外からよくもむ。空気を抜いて口を閉じる', at: '3:13' },
+      { t: '冷蔵庫で30分〜ひと晩漬ける（動画はひと晩）', at: '3:32' },
+      { t: '焼く30分前に冷蔵庫から出して室温に戻す＝冷たいままだと中が生焼けになる', at: '3:39' },
+      { t: '焼く直前に、表面の塩麹を手でざっと拭う＝塩麹はとても焦げやすい', at: '3:48' },
+      { t: '大きめのフライパン（動画は28cm）をよく熱して油を薄く敷く', at: '4:00' },
+      { t: '皮目を下にして並べ、ふたをして<b>弱火で約5分</b>', at: '4:11' },
+      { t: '焼き色がついたら裏返し、もう一度ふたをして<b>弱火で約15分</b>', at: '4:20' },
+      { t: '火から下ろして<b>約10分休ませる</b>＝肉汁が落ち着く', at: '4:56' },
+      { t: '包丁を斜めに当ててそぎ切りにし、付け合わせと盛る', at: '5:13' }
+    ],
+    tips: [
+      '塩麹は肉の重さの約10%',
+      '火加減は最後まで「弱火＋ふた」の蒸し焼き',
+      '焼いてすぐ切らない（10分休ませる）'
+    ],
+    alt: [
+      'オーブン：皮目を上にして200℃で約15分（油なし）',
+      '魚焼きグリル：皮目を上にして両面焼きで12〜15分（油なし）',
+      'ヨーグルト漬けでも柔らかくなるが、麹のほうが効く（動画の話）'
+    ],
+    unsure: ['付け合わせの野菜の量は動画に無い']
+  }
+];
+</script>
+<style>
+/* 見た目＝Y5「古い洋書の料理書」（2026-11-29 本人選択）：セピアの紙・活版の欧文（IM Fell English SC）＋明朝（Shippori Mincho）・二重の飾り罫・紺と墨の2色。赤は使わない */
+:root{
+  --paper:#ede0c4; --card:#f3e8d0; --ink:#2a2118; --navy:#1f2f5c; --muted:#6e5d45; --faint:#a3927a; --rule:#2a2118;
+}
+*{box-sizing:border-box}
+html{overscroll-behavior-y:none}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;font-size:16px;line-height:1.7;
+  background:var(--paper) radial-gradient(circle at 30% 20%,rgba(255,255,255,.25),transparent 60%) fixed;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+.fell{font-family:'IM Fell English SC','Shippori Mincho',serif;font-weight:400}
+header{padding:20px 16px 8px;text-align:center}
+header h1{margin:0;font-size:36px;line-height:1.1;letter-spacing:.06em}
+header h1 .y{color:var(--navy)}
+header .sub{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-top:4px}
+main{padding:6px 16px 16px}
+section[hidden]{display:none}
+h2{font-family:'IM Fell English SC','Shippori Mincho',serif;font-weight:400;font-size:19px;text-align:center;letter-spacing:.15em;margin:22px 0 10px}
+h2::before{content:"— ";color:var(--muted)} h2::after{content:" —";color:var(--muted)}
+.box{background:var(--card);border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px;margin:8px 4px;padding:10px 12px}
+/* 一覧 */
+.search{width:100%;border:1px solid var(--rule);background:var(--card);padding:10px 12px;font-size:16px;border-radius:0}
+.search:focus{outline:2px solid var(--navy);outline-offset:1px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--rule);background:transparent;padding:4px 14px;font-size:14px;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--navy);color:var(--paper);border-color:var(--navy)}
+.row2{display:flex;gap:8px;margin-top:8px}
+.row2 select{flex:1;min-width:0;border:1px solid var(--rule);background:var(--card);padding:6px 8px;min-height:40px;border-radius:0;font-size:14px}
+.cards{display:grid;gap:18px;margin-top:16px}
+.rc{display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px;
+  margin:0 4px;padding:0;text-align:left;width:calc(100% - 8px);cursor:pointer}
+.rc .th{width:112px;flex:none;background:#d8c9a8 center/cover no-repeat;border-right:1px solid var(--rule);aspect-ratio:16/9;align-self:center;filter:sepia(.55) contrast(1.05)}
+.rc .tx{padding:8px 10px 8px 0;min-width:0}
+.rc .nm{display:block;font-weight:700;font-size:18px;line-height:1.35}
+.rc .mt{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+.rc .st{display:block;font-size:12px;margin-top:4px}
+.kind{display:inline-block;border:1px solid var(--rule);font-size:11px;padding:0 5px;margin-right:4px}
+.stars{color:var(--navy);letter-spacing:1px}
+.empty{color:var(--muted);font-size:14px;padding:12px 4px;text-align:center}
+/* 詳細 */
+.back{border:0;background:none;padding:6px 0;font-size:15px;color:var(--navy)}
+.dt{text-align:center}
+.dt h3{font-size:26px;line-height:1.3;margin:6px 0 2px}
+.dt .by{font-size:13px;color:var(--muted)}
+.vid{display:block;margin:14px 4px;border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px;background:#d8c9a8 center/cover no-repeat;aspect-ratio:16/9;position:relative;text-decoration:none}
+.vid .img{position:absolute;inset:0;background:inherit;filter:sepia(.45)}
+.vid::after{content:"▶ 動画を開く";position:absolute;left:10px;bottom:10px;background:var(--navy);color:var(--paper);padding:4px 12px;font-size:14px;letter-spacing:.08em}
+.facts{font-size:13px;color:var(--muted);margin:4px 0;text-align:center}
+.serv{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+.serv button{width:44px;height:44px;border:1px solid var(--rule);background:var(--card);font-size:22px;line-height:1}
+.serv .n{font-family:'IM Fell English SC','Shippori Mincho',serif;font-size:32px;min-width:84px;text-align:center}
+.serv .n small{font-family:'Shippori Mincho',serif;font-size:13px;font-weight:700}
+.serv .base{font-size:12px;color:var(--muted)}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:flex;gap:8px;border-bottom:1px dotted var(--rule);padding:8px 2px;align-items:baseline}
+.ing li:last-child{border-bottom:0}
+.ing .a{flex:1;font-weight:700}
+.ing .q{font-weight:700;color:var(--navy);white-space:nowrap;text-align:right}
+.ing .m{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.btn{display:block;width:calc(100% - 8px);margin:14px 4px;border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px;background:var(--card);padding:12px;font-weight:700;font-size:16px;letter-spacing:.1em}
+.btn:active{background:#e6d6b4}
+.btn.pri{background:var(--navy);color:var(--paper);outline-color:var(--navy)}
+.btn.sm{display:inline-block;width:auto;padding:4px 12px;font-size:14px;margin:8px 8px 4px 0;outline:0}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px dotted var(--rule)}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:28px;height:28px;border:1px solid var(--rule);border-radius:50%;
+  font-family:'IM Fell English SC',serif;font-size:15px;display:flex;align-items:center;justify-content:center}
+.steps b{color:var(--navy)}
+.at{font-family:ui-monospace,monospace;font-size:12px;color:var(--navy);text-decoration:none;border:1px solid var(--navy);padding:0 4px;margin-left:6px;white-space:nowrap}
+ul.plain{margin:0 4px;padding-left:1.3em}
+ul.plain li{margin:2px 0}
+ul.plain li::marker{content:"❧ ";color:var(--muted)}
+.logs{list-style:none;padding:0;margin:0}
+.logs li{border-bottom:1px dotted var(--rule);padding:8px 2px}
+.logs li:last-child{border-bottom:0}
+.logs .d{font-size:13px;color:var(--muted)}
+.logs .memo{font-size:14px;white-space:pre-wrap}
+.logs .rn{font-weight:700}
+.del{border:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;padding:0 4px;float:right}
+/* 買い物 */
+.grp .gh{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-bottom:4px;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.grp .gh small{font-weight:400;color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:center;border-bottom:1px dotted var(--rule);padding:8px 2px;min-height:48px}
+.chk:last-of-type{border-bottom:0}
+.chk input{width:22px;height:22px;accent-color:var(--navy);flex:none}
+.chk .a{flex:1}
+.chk .q{font-weight:700;color:var(--navy);white-space:nowrap}
+.chk.done .a,.chk.done .q{text-decoration:line-through;color:var(--faint)}
+/* 記録 */
+.rank{list-style:none;padding:0;margin:0}
+.rank li{display:flex;gap:10px;align-items:center;border-bottom:1px dotted var(--rule);padding:8px 2px;cursor:pointer}
+.rank li:last-child{border-bottom:0}
+.rank .c{font-family:'IM Fell English SC','Shippori Mincho',serif;font-size:20px;color:var(--navy);min-width:48px;text-align:right}
+.rank .rn{flex:1;font-weight:700}
+/* 作った！の窓 */
+.sheet-bg{position:fixed;inset:0;background:rgba(42,33,24,.45);z-index:50;display:flex;align-items:flex-end}
+.sheet{background:var(--paper);border-top:3px double var(--rule);width:100%;max-height:92vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 6px;font-size:19px;text-align:center}
+.field{display:block;margin:10px 0}
+.field span{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.field input,.field textarea{width:100%;border:1px solid var(--rule);background:var(--card);padding:8px 10px;font-size:16px;border-radius:0}
+.field textarea{min-height:96px}
+.starpick{display:flex;gap:4px}
+.starpick button{flex:1;border:1px solid var(--rule);background:var(--card);font-size:24px;padding:6px 0;color:var(--navy);line-height:1}
+.starpick button[aria-pressed="true"]{background:var(--navy);color:var(--paper)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .btn{width:auto;margin:8px 4px;letter-spacing:.02em;font-size:15px;padding:12px 6px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.note{font-size:12px;color:var(--muted);margin:10px 4px}
+/* 下のタブ */
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:3px double var(--rule);
+  padding-bottom:env(safe-area-inset-bottom);z-index:40}
+nav button{background:none;border:0;border-right:1px solid var(--rule);padding:8px 0 10px;min-height:60px;font-size:13px}
+nav button:last-child{border-right:0}
+nav button .fell{display:block;font-size:16px}
+nav button[aria-selected="true"]{background:var(--navy);color:var(--paper)}
+nav .badge[hidden]{display:none}
+nav .badge{display:inline-block;background:var(--navy);color:var(--paper);font-size:11px;min-width:18px;padding:0 4px;margin-left:2px;border-radius:9px}
+nav button[aria-selected="true"] .badge{background:var(--paper);color:var(--navy)}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="fell">Yummy <span class="y">Tube</span></h1>
+  <div class="sub fell">❦ ─── Receipts worth keeping ─── ❦</div>
+</header>
+<main>
+  <section id="v-list"></section>
+  <section id="v-shop" hidden></section>
+  <section id="v-log" hidden></section>
+  <section id="v-detail" hidden></section>
+</main>
+<nav role="tablist">
+  <button role="tab" data-tab="list"><span class="fell">Recipes</span>レシピ</button>
+  <button role="tab" data-tab="shop"><span class="fell">Shop</span>買い物<span class="badge" id="shopN" hidden></span></button>
+  <button role="tab" data-tab="log"><span class="fell">Cooked</span>作った記録</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 保存（localStorage。使えないときも動く） ---------- */
+const KEY = 'yummytube-v1';
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return Object.assign({ logs: [], shop: [], serv: {}, ui: {} }, s); }
+  catch (e) { return { logs: [], shop: [], serv: {}, ui: {} }; }
+}
+let S = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const $ = (q, el = document) => el.querySelector(q);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const byId = id => RECIPES.find(r => r.id === id);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const thumb = v => v ? 'https://i.ytimg.com/vi/' + v + '/hqdefault.jpg' : '';
+const ytUrl = (v, at) => 'https://youtu.be/' + v + (at ? '?t=' + secs(at) : '');
+function secs(at) { const p = String(at).split(':').map(Number); return p.reduce((a, b) => a * 60 + b, 0); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800); }
+
+/* ---------- 分量の換算 ---------- */
+const FR = [[1/4,'1/4'],[1/3,'1/3'],[1/2,'1/2'],[2/3,'2/3'],[3/4,'3/4']];
+function fmt(x, unit) {
+  if (x == null) return '';
+  const spoon = /さじ|カップ/.test(unit || '');
+  const count = /枚|個|本|片|株|玉|束|パック|缶|袋|切れ|尾|杯/.test(unit || '');
+  if (spoon || count) {
+    const w = Math.floor(x + 1e-9), f = x - w;
+    if (f < 0.05) return String(w);
+    if (f > 0.95) return String(w + 1);
+    let best = FR[0]; for (const c of FR) if (Math.abs(c[0] - f) < Math.abs(best[0] - f)) best = c;
+    if (Math.abs(best[0] - f) < 0.07) return w ? w + 'と' + best[1] : best[1];
+    return (Math.round(x * 10) / 10).toString();
+  }
+  if (x >= 20) return String(Math.round(x));
+  if (x >= 2) return String(Math.round(x * 2) / 2);
+  return String(Math.round(x * 10) / 10);
+}
+function amount(i, k) {
+  if (i.q == null) return esc(i.u || '');
+  const a = fmt(i.q * k, i.u);
+  let s = i.pre ? i.u + a : a + (i.u || '');
+  if (i.q2 != null) s += '（' + fmt(i.q2 * k, i.u2) + (i.u2 || '') + '）';
+  return esc(s);
+}
+const servOf = r => S.serv[r.id] || r.base;
+
+/* ---------- 記録のまとめ ---------- */
+function stat(id) {
+  const ls = S.logs.filter(l => l.id === id);
+  const st = ls.filter(l => l.star);
+  return { n: ls.length, avg: st.length ? st.reduce((a, l) => a + l.star, 0) / st.length : 0,
+    last: ls.reduce((a, l) => l.date > a ? l.date : a, '') };
+}
+const starStr = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+
+/* ---------- 画面1：レシピ一覧 ---------- */
+function kinds() { return [...new Set(RECIPES.map(r => r.kind))]; }
+function people() { return [...new Set(RECIPES.map(r => r.by))]; }
+function renderList() {
+  const ui = S.ui, kind = ui.kind || '', by = ui.by || '', sort = ui.sort || 'new', q = (ui.q || '').trim();
+  const el = $('#v-list');
+  if (!el.dataset.built) {
+    el.innerHTML =
+      '<input class="search" id="q" type="search" placeholder="料理名・材料・作った人で探す（例：鶏肉）" autocomplete="off">' +
+      '<div class="chips" id="kinds"></div>' +
+      '<div class="row2"><select id="by" aria-label="作った人"></select>' +
+      '<select id="sort" aria-label="並べ方"><option value="new">新しく足した順</option><option value="often">よく作る順</option><option value="star">★が高い順</option><option value="recent">最近作った順</option></select></div>' +
+      '<div class="cards" id="cards"></div>' +
+      '<p class="note">新しいレシピは、YouTubeのURLをフジ子に送ると足されます（Geminiが動画を見て書き起こし）。</p>';
+    el.dataset.built = '1';
+    $('#q').addEventListener('input', e => { S.ui.q = e.target.value; save(); renderCards(); });
+    $('#by').addEventListener('change', e => { S.ui.by = e.target.value; save(); renderCards(); });
+    $('#sort').addEventListener('change', e => { S.ui.sort = e.target.value; save(); renderCards(); });
+  }
+  $('#q').value = q;
+  $('#kinds').innerHTML = ['', ...kinds()].map(k =>
+    '<button class="chip" data-kind="' + esc(k) + '" aria-pressed="' + (k === kind) + '">' + (k ? esc(k) : 'すべて') + '</button>').join('');
+  $('#kinds').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.ui.kind = b.dataset.kind; save(); renderList(); });
+  $('#by').innerHTML = '<option value="">作った人：すべて</option>' + people().map(p => '<option' + (p === by ? ' selected' : '') + '>' + esc(p) + '</option>').join('');
+  $('#sort').value = sort;
+  renderCards();
+}
+// カタカナ→ひらがな・英字は小文字（「チキン」でも「ちきん」でも引ける）
+const norm = s => String(s || '').toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+function renderCards() {
+  const ui = S.ui, kind = ui.kind || '', by = ui.by || '', sort = ui.sort || 'new';
+  const words = norm(ui.q || '').trim().split(/[\s　]+/).filter(Boolean);
+  let rs = RECIPES.filter(r => (!kind || r.kind === kind) && (!by || r.by === by) && words.every(w =>
+    norm([r.name, r.title, r.by, r.kind, r.kw, ...r.ing.map(i => i.n + ' ' + (i.m || ''))].join(' ')).includes(w)));
+  const st = Object.fromEntries(RECIPES.map(r => [r.id, stat(r.id)]));
+  const order = RECIPES.map(r => r.id);
+  rs.sort((a, b) => sort === 'often' ? st[b.id].n - st[a.id].n :
+    sort === 'star' ? st[b.id].avg - st[a.id].avg :
+    sort === 'recent' ? (st[b.id].last || '').localeCompare(st[a.id].last || '') :
+    (b.added || '').localeCompare(a.added || '') || order.indexOf(a.id) - order.indexOf(b.id));
+  $('#cards').innerHTML = rs.length ? rs.map(r => {
+    const s = st[r.id];
+    return '<button class="rc" data-id="' + esc(r.id) + '"><span class="th" style="background-image:url(' + thumb(r.video) + ')"></span>' +
+      '<span class="tx"><span class="nm">' + esc(r.name) + '</span>' +
+      '<span class="mt" style="display:block"><span class="kind">' + esc(r.kind) + '</span>' + esc(r.by) + '</span>' +
+      '<span class="st" style="display:block">' + (s.n ? '<span class="stars">' + (s.avg ? starStr(s.avg) : '') + '</span> 作った ' + s.n + '回' : 'まだ作っていない') + '</span></span></button>';
+  }).join('') : '<p class="empty">見つかりません。言葉を短くするか、「すべて」に戻してください。</p>';
+  $('#cards').querySelectorAll('.rc').forEach(b => b.onclick = () => go({ tab: 'list', id: b.dataset.id }));
+}
+
+/* ---------- 画面2：レシピの中身 ---------- */
+function renderDetail(id, tab) {
+  const r = byId(id); const el = $('#v-detail');
+  if (!r) { el.innerHTML = '<p class="empty">このレシピは見つかりません。</p>'; return; }
+  const n = servOf(r), k = n / r.base;
+  const logs = S.logs.filter(l => l.id === id).sort((a, b) => b.date.localeCompare(a.date));
+  el.innerHTML =
+    '<button class="back" id="back">← ' + (tab === 'log' ? '作った記録' : 'レシピ一覧') + '</button>' +
+    '<div class="dt"><span class="kind">' + esc(r.kind) + '</span><h3>' + esc(r.name) + '</h3><div class="by">' + esc(r.by) + '</div></div>' +
+    (r.video ? '<a class="vid" href="' + ytUrl(r.video) + '" target="_blank" rel="noopener" aria-label="動画を開く"><span class="img" style="background-image:url(' + thumb(r.video) + ')"></span></a>' : '') +
+    (r.time ? '<div class="facts">⏱ ' + esc(r.time) + '</div>' : '') +
+    '<h2>材料</h2>' +
+    '<div class="serv"><button id="minus" aria-label="1人減らす">−</button><span class="n">' + n + '<small>人前</small></span><button id="plus" aria-label="1人増やす">＋</button>' +
+    '<span class="base">動画は' + r.base + '人前' + (n !== r.base ? '<br><a href="#" id="resetServ">戻す</a>' : '') + '</span></div>' +
+    '<div class="box"><ul class="ing">' + r.ing.map(i => '<li><span class="a">' + esc(i.n) + (i.m ? '<span class="m">' + esc(i.m) + '</span>' : '') + '</span><span class="q">' + amount(i, k) + '</span></li>').join('') + '</ul></div>' +
+    '<button class="btn" id="toShop">買い物リストに入れる（' + n + '人前）</button>' +
+    '<h2>作り方</h2><div class="box"><ol class="steps">' + r.steps.map(s => '<li>' + s.t + (s.at && r.video ? '<a class="at" href="' + ytUrl(r.video, s.at) + '" target="_blank" rel="noopener">▶' + esc(s.at) + '</a>' : '') + '</li>').join('') + '</ol></div>' +
+    (r.tips && r.tips.length ? '<h2>コツ</h2><ul class="plain">' + r.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') +
+    (r.alt && r.alt.length ? '<h2>アレンジ・ほかの焼き方</h2><ul class="plain">' + r.alt.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') +
+    (r.unsure && r.unsure.length ? '<p class="note">動画で分からなかった所：' + r.unsure.map(esc).join('／') + '</p>' : '') +
+    '<button class="btn pri" id="made">作った！（記録する）</button>' +
+    '<h2>この料理の記録</h2>' +
+    (logs.length ? '<div class="box"><ul class="logs">' + logs.map(l => logItem(l, false)).join('') + '</ul></div>' : '<p class="empty">まだ記録がありません。作ったら「作った！」で★とひとことを残せます。</p>') +
+    (r.title ? '<p class="note">動画の題名：' + esc(r.title) + '</p>' : '');
+  $('#back').onclick = () => goBack();
+  $('#minus').onclick = () => { if (n > 1) { S.serv[r.id] = n - 1; save(); renderDetail(id, tab); } };
+  $('#plus').onclick = () => { if (n < 12) { S.serv[r.id] = n + 1; save(); renderDetail(id, tab); } };
+  const rs = $('#resetServ'); if (rs) rs.onclick = e => { e.preventDefault(); delete S.serv[r.id]; save(); renderDetail(id, tab); };
+  $('#toShop').onclick = () => addShop(r, n);
+  $('#made').onclick = () => go({ tab: tab, id: id, sheet: 'made' });
+  bindDel(el, () => renderDetail(id, tab));
+}
+function logItem(l, withName) {
+  const r = byId(l.id);
+  return '<li><button class="del" data-del="' + esc(l.t) + '">消す</button>' +
+    '<span class="d">' + esc(l.date) + '</span> ' + (l.star ? '<span class="stars">' + starStr(l.star) + '</span>' : '') +
+    (l.serv ? ' <small>' + l.serv + '人前</small>' : '') +
+    (withName ? '<div class="rn" data-open="' + esc(l.id) + '">' + esc(r ? r.name : '（消えたレシピ）') + '</div>' : '') +
+    (l.memo ? '<div class="memo">' + esc(l.memo) + '</div>' : '') + '</li>';
+}
+function bindDel(el, redraw) {
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    if (!confirm('この記録を消しますか？')) return;
+    S.logs = S.logs.filter(l => String(l.t) !== b.dataset.del); save(); redraw(); toast('消しました');
+  });
+}
+
+/* ---------- 作った！の窓 ---------- */
+function openSheet(id) {
+  closeSheet(true);
+  const r = byId(id); if (!r) return;
+  let star = 0;
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'sheet'; bg.setAttribute('data-noptr', '');
+  bg.innerHTML = '<div class="sheet" role="dialog" aria-label="作った記録"><h3>' + esc(r.name) + ' を作った</h3>' +
+    '<label class="field"><span>作った日</span><input type="date" id="f-date" value="' + today() + '"></label>' +
+    '<div class="field"><span>どうだった？</span><div class="starpick" id="f-star">' + [1, 2, 3, 4, 5].map(i => '<button data-s="' + i + '" aria-pressed="false" aria-label="★' + i + '">★</button>').join('') + '</div></div>' +
+    '<label class="field"><span>ひとこと（次はこう変える など）</span><textarea id="f-memo" placeholder="例：塩麹を少し減らす。焼き時間は裏14分でちょうど"></textarea></label>' +
+    '<div class="two"><button class="btn" id="f-cancel">やめる</button><button class="btn pri" id="f-save">残す</button></div></div>';
+  document.body.appendChild(bg);
+  const paint = () => bg.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s <= star)));
+  bg.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { star = +b.dataset.s === star ? 0 : +b.dataset.s; paint(); });
+  bg.onclick = e => { if (e.target === bg) goBack(); };
+  $('#f-cancel').onclick = () => goBack();
+  $('#f-save').onclick = () => {
+    S.logs.push({ t: Date.now(), id: id, date: $('#f-date').value || today(), star: star, memo: $('#f-memo').value.trim(), serv: servOf(r) });
+    save(); toast('記録しました'); goBack();
+  };
+}
+function closeSheet(silent) { const s = $('#sheet'); if (s) s.remove(); }
+
+/* ---------- 画面3：買い物リスト ---------- */
+function addShop(r, n) {
+  const k = n / r.base;
+  S.shop = S.shop.filter(g => g.id !== r.id);
+  S.shop.push({ id: r.id, serv: n, items: r.ing.map(i => ({ n: i.n, q: amount(i, k), done: false })) });
+  save(); updateBadge(); toast('買い物リストに入れました（' + n + '人前）');
+}
+function renderShop() {
+  const el = $('#v-shop');
+  if (!S.shop.length) { el.innerHTML = '<h2>買い物リスト</h2><p class="empty">空です。レシピを開いて「買い物リストに入れる」を押すと、人数に合わせた量でここに並びます。</p>'; return; }
+  el.innerHTML = '<h2>買い物リスト</h2><p class="note">家にあるもの・買ったものにチェック。</p><div class="shop">' + S.shop.map((g, gi) => {
+    const r = byId(g.id);
+    return '<div class="grp box"><div class="gh"><span>' + esc(r ? r.name : '（消えたレシピ）') + '</span><small>' + g.serv + '人前</small></div>' +
+      g.items.map((it, ii) => '<label class="chk' + (it.done ? ' done' : '') + '"><input type="checkbox" data-g="' + gi + '" data-i="' + ii + '"' + (it.done ? ' checked' : '') + '><span class="a">' + esc(it.n) + '</span><span class="q">' + it.q + '</span></label>').join('') +
+      '<button class="btn sm" data-rm="' + gi + '">このレシピを外す</button></div>';
+  }).join('') + '</div>' +
+    '<div class="two"><button class="btn" id="clrDone">チェック済みを消す</button><button class="btn" id="clrAll">全部消す</button></div>';
+  el.querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => {
+    S.shop[+c.dataset.g].items[+c.dataset.i].done = c.checked; save(); c.closest('.chk').classList.toggle('done', c.checked); updateBadge();
+  });
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.shop.splice(+b.dataset.rm, 1); save(); renderShop(); updateBadge(); });
+  $('#clrDone').onclick = () => {
+    S.shop.forEach(g => g.items = g.items.filter(i => !i.done)); S.shop = S.shop.filter(g => g.items.length); save(); renderShop(); updateBadge();
+  };
+  $('#clrAll').onclick = () => { if (confirm('買い物リストを全部消しますか？')) { S.shop = []; save(); renderShop(); updateBadge(); } };
+}
+function updateBadge() {
+  const n = S.shop.reduce((a, g) => a + g.items.filter(i => !i.done).length, 0);
+  const b = $('#shopN'); b.hidden = !n; b.textContent = n;
+}
+
+/* ---------- 画面4：作った記録 ---------- */
+function renderLog() {
+  const el = $('#v-log');
+  const rank = RECIPES.map(r => Object.assign({ r }, stat(r.id))).filter(x => x.n).sort((a, b) => b.n - a.n || b.avg - a.avg);
+  const logs = S.logs.slice().sort((a, b) => b.date.localeCompare(a.date) || b.t - a.t);
+  el.innerHTML = '<h2>よく作る料理</h2>' +
+    (rank.length ? '<div class="box"><ul class="rank">' + rank.map(x => '<li data-open="' + esc(x.r.id) + '"><span class="c">' + x.n + '回</span><span class="rn">' + esc(x.r.name) + '</span><span class="stars">' + (x.avg ? starStr(x.avg) : '') + '</span></li>').join('') + '</ul></div>'
+      : '<p class="empty">まだありません。レシピを開いて「作った！」で残すと、ここに回数と★が並びます。</p>') +
+    '<h2>これまでの記録</h2>' +
+    (logs.length ? '<div class="box"><ul class="logs">' + logs.map(l => logItem(l, true)).join('') + '</ul></div>' : '<p class="empty">まだありません。</p>') +
+    '<h2>バックアップ</h2>' +
+    '<p class="note">記録・買い物リスト・人数はこのスマホの中だけにあります。アプリを入れ直す前や機種を変える前に「書き出す」でファイルに残してください。</p>' +
+    '<div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">戻す</button></div>' +
+    '<input type="file" id="impFile" accept="application/json,.json" hidden>';
+  el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => go({ tab: 'log', id: b.dataset.open }));
+  bindDel(el, renderLog);
+  $('#exp').onclick = exportData;
+  $('#imp').onclick = () => $('#impFile').click();
+  $('#impFile').onchange = e => importData(e.target.files[0]);
+}
+function stamp() { const d = new Date(), p = x => String(x).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()); }
+function exportData() {
+  const blob = new Blob([JSON.stringify({ app: 'yummy-tube', v: 1, at: new Date().toISOString(), data: S }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'yummytube_backup_' + stamp() + '.json';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('書き出しました');
+}
+function importData(file) {
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const j = JSON.parse(fr.result); const d = j.data || j;
+      if (!Array.isArray(d.logs)) throw new Error('形が違う');
+      if (!confirm('このファイルの中身で置きかえます（記録 ' + d.logs.length + '件）。よいですか？')) return;
+      S = Object.assign({ logs: [], shop: [], serv: {}, ui: {} }, d); save(); updateBadge(); renderLog(); toast('戻しました');
+    } catch (e) { alert('読めませんでした。書き出したファイル（yummytube_backup_…json）を選んでください。'); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- 画面の切り替えと「戻る」 ---------- */
+// state = { tab: 'list'|'shop'|'log', id?: レシピ, sheet?: 'made' }
+let cur = null;
+const same = (a, b) => a && b && a.tab === b.tab && (a.id || '') === (b.id || '') && (a.sheet || '') === (b.sheet || '');
+function show(st) {
+  cur = st;
+  const detail = !!st.id;
+  ['list', 'shop', 'log'].forEach(t => $('#v-' + t).hidden = detail || st.tab !== t);
+  $('#v-detail').hidden = !detail;
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === st.tab)));
+  if (detail) renderDetail(st.id, st.tab);
+  else if (st.tab === 'list') renderList();
+  else if (st.tab === 'shop') renderShop();
+  else renderLog();
+  if (st.sheet === 'made' && st.id) openSheet(st.id); else closeSheet();
+  if (!st.sheet) { S.ui.tab = st.tab; save(); }
+}
+function go(st) {
+  if (same(st, cur)) return;
+  const keepScroll = st.sheet;
+  history.pushState(st, '');
+  show(st);
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+function goBack() { if (history.state && history.length > 1 && !same(history.state, { tab: cur.tab })) history.back(); else show({ tab: cur.tab }); }
+addEventListener('popstate', e => { show(e.state || { tab: 'list' }); });
+document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => {
+  const st = { tab: b.dataset.tab };
+  if (cur && cur.tab === st.tab && !cur.id) { window.scrollTo(0, 0); return; }
+  go(st);
+});
+
+/* ---------- 引っぱって更新（いちばん上で下へ引く→新しい版を取り直して開き直す） ---------- */
+function pullToRefresh(onRefresh) {
+  const TH = 80, bar = document.createElement('div');
+  bar.setAttribute('aria-hidden', 'true');
+  bar.style.cssText = 'position:fixed;left:50%;top:0;z-index:9999;transform:translate(-50%,-60px);padding:8px 16px;border-radius:0 0 12px 12px;' +
+    'background:rgba(30,30,30,.86);color:#fff;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:0;transition:none;' +
+    'padding-top:calc(8px + env(safe-area-inset-top,0px))';
+  document.body.appendChild(bar);
+  let y0 = null, x0 = 0, dy = 0, busy = false;
+  const reset = () => { bar.style.transition = 'transform .2s, opacity .2s'; bar.style.transform = 'translate(-50%,-60px)'; bar.style.opacity = '0'; };
+  addEventListener('touchstart', e => {
+    const t = e.target;
+    y0 = (!busy && e.touches.length === 1 && (document.scrollingElement || document.documentElement).scrollTop <= 0 &&
+      !(t.closest && t.closest('input,textarea,select,[contenteditable],[data-noptr]'))) ? e.touches[0].clientY : null;
+    x0 = e.touches[0].clientX; dy = 0; bar.style.transition = 'none';
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (Math.abs(e.touches[0].clientX - x0) > Math.abs(dy)) { y0 = null; reset(); return; }
+    if (dy <= 0) { bar.style.opacity = '0'; return; }
+    bar.textContent = dy > TH ? '↻ 離すと更新' : '↓ 引っぱって更新';
+    bar.style.transform = 'translate(-50%,' + (Math.min(dy, TH + 40) * 0.6 - 60) + 'px)';
+    bar.style.opacity = String(Math.min(1, dy / TH));
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (y0 !== null && dy > TH) {
+      busy = true; bar.textContent = '更新しています…';
+      Promise.resolve().then(onRefresh).catch(() => {}).then(() => { busy = false; reset(); });
+    } else reset();
+    y0 = null; dy = 0;
+  });
+}
+pullToRefresh(async () => {
+  save();
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+  location.reload();
+});
+
+/* ---------- 起動 ---------- */
+const first = { tab: ['list', 'shop', 'log'].includes(S.ui.tab) ? S.ui.tab : 'list' };
+history.replaceState(first, '');
+show(first);
+updateBadge();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
