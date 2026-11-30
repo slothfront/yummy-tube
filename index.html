@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>YUMMY TUBE</title>
-<meta name="theme-color" content="#0f3d2e">
+<meta name="theme-color" content="#00573F">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -74,8 +74,9 @@ const RECIPES = [
 <style>
 /* 見た目＝Z2「マッチデー」（2026-11-30 本人選択・本人「レシピアプリかっこよくして」）：ラグビーの試合プログラム。スプリングボクスの緑と金・太い細身の英字（Anton）＋ゴシック（Zen Kaku Gothic New）・手順は背番号風。赤は使わない（色覚）。前はY5「古い洋書の料理書」 */
 :root{
-  --pitch:#0f3d2e; --pitch2:#0b2e22; --gold:#f1c232; --paper:#0f3d2e; --card:#f4f1e6; --ink:#10211a;
-  --navy:#0f3d2e; --muted:#5d6b63; --faint:#9aa59f; --rule:#0f3d2e; --pale:#cfe0d6; --blue:#1d5fd1;
+  /* スプリングボクスの色（2026-11-30 本人「南アフリカのスプリングボクスカラーにして」→G2）：金 #FFC425（brandcolorcode.com の値）・緑はジャージの見た目に寄せた深い緑（公式の値は見つからなかった） */
+  --pitch:#00573F; --pitch2:#003d2c; --gold:#FFC425; --paper:#00573F; --card:#f4f1e6; --ink:#10211a;
+  --navy:#00573F; --muted:#5d6b63; --faint:#9aa59f; --rule:#00573F; --pale:#cfe0d6; --blue:#1d5fd1;
 }
 *{box-sizing:border-box}
 html{overscroll-behavior-y:none}
@@ -247,7 +248,7 @@ nav button[aria-selected="true"]{background:var(--gold);color:var(--pitch)}
 nav .badge{background:var(--gold);color:var(--pitch)}
 nav button[aria-selected="true"] .badge{background:var(--pitch);color:var(--gold)}
 .sheet{background:var(--card);color:var(--ink);border-top:6px solid var(--gold)}
-.sheet-bg{background:rgba(5,20,14,.6)}
+.sheet-bg{background:rgba(0,30,20,.6)}
 .starpick button{background:#fff;color:var(--pitch)}
 .starpick button[aria-pressed="true"]{background:var(--pitch);color:var(--gold)}
 .toast{background:var(--gold);color:var(--pitch);font-weight:700}
