@@ -4,7 +4,7 @@
 // - 字（Google Fonts）：一度読めたものは控えておき、ネットが無くても同じ字で出す
 // - 動画のサムネイル：一度出たものは控えておく（ネットが無くても一覧に絵が出る）
 // 作った記録・買い物リスト（localStorage）には触らない。
-const CACHE = 'yummytube-v3';
+const CACHE = 'yummytube-v4';
 const PAGE = './';
 const WAIT_MS = 3000; // ネットがこれ以上遅いときは控えを出す
 
