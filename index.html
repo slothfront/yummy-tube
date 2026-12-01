@@ -237,6 +237,9 @@ h2{color:var(--gold);text-align:left;font-size:26px;letter-spacing:.04em;border-
 .stars{color:#9a7400}
 .dt,.facts,.serv{color:var(--card)} .dt .by{color:var(--pale)}
 .back{color:var(--gold);font-weight:700}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.share{border:2px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:14px;padding:4px 12px;min-height:36px;letter-spacing:.04em}
+.share:active{background:var(--gold);color:var(--pitch)}
 .vid{border:0;border-bottom:6px solid var(--gold)}
 .vid::after{background:var(--gold);color:var(--pitch);font-family:'Anton',sans-serif;letter-spacing:.06em}
 .serv button{background:var(--card);color:var(--pitch);border:0}
@@ -399,7 +402,8 @@ function renderDetail(id, tab) {
   const n = servOf(r), k = n / r.base;
   const logs = S.logs.filter(l => l.id === id).sort((a, b) => b.date.localeCompare(a.date));
   el.innerHTML =
-    '<button class="back" id="back">← ' + (tab === 'log' ? '作った記録' : 'レシピ一覧') + '</button>' +
+    '<div class="toprow"><button class="back" id="back">← ' + (tab === 'log' ? '作った記録' : 'レシピ一覧') + '</button>' +
+    '<button class="share" id="share" aria-label="このレシピのリンクを送る">↗ 共有</button></div>' +
     '<div class="dt"><span class="kind">' + esc(r.kind) + '</span><h3>' + esc(r.name) + '</h3><div class="by">' + esc(r.by) + '</div></div>' +
     (r.video ? '<a class="vid" href="' + ytUrl(r.video) + '" target="_blank" rel="noopener" aria-label="動画を開く"><span class="img" style="background-image:url(' + thumb(r.video) + ')"></span></a>' : '') +
     (r.time ? '<div class="facts">⏱ ' + esc(r.time) + '</div>' : '') +
@@ -419,12 +423,25 @@ function renderDetail(id, tab) {
     (logs.length ? '<div class="box"><ul class="logs">' + logs.map(l => logItem(l, false)).join('') + '</ul></div>' : '<p class="empty">まだ記録がありません。作ったら「作った！」で★とひとことを残せます。</p>') +
     (r.title ? '<p class="note">動画の題名：' + esc(r.title) + '</p>' : '');
   $('#back').onclick = () => goBack();
+  $('#share').onclick = () => shareRecipe(r);
   $('#minus').onclick = () => { if (n > 1) { S.serv[r.id] = n - 1; save(); renderDetail(id, tab); } };
   $('#plus').onclick = () => { if (n < 12) { S.serv[r.id] = n + 1; save(); renderDetail(id, tab); } };
   const rs = $('#resetServ'); if (rs) rs.onclick = e => { e.preventDefault(); delete S.serv[r.id]; save(); renderDetail(id, tab); };
   $('#toShop').onclick = () => addShop(r, n);
   $('#made').onclick = () => go({ tab: tab, id: id, sheet: 'made' });
   bindDel(el, () => renderDetail(id, tab));
+}
+/* ---------- 共有：そのレシピを直接開くリンク（?r=ID）を送る ---------- */
+const SITE = 'https://slothfront.github.io/yummy-tube/';
+function recipeUrl(r) { return SITE + '?r=' + encodeURIComponent(r.id); }
+async function shareRecipe(r) {
+  const url = recipeUrl(r), title = r.name + '｜YUMMY TUBE';
+  if (navigator.share) {
+    try { await navigator.share({ title: title, text: r.name + '（' + r.by + '）のレシピ', url: url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); toast('リンクをコピーしました'); }
+  catch (e) { prompt('このリンクをコピーして送ってください', url); }
 }
 function logItem(l, withName) {
   const r = byId(l.id);
@@ -609,8 +626,19 @@ pullToRefresh(async () => {
 
 /* ---------- 起動 ---------- */
 const first = { tab: ['list', 'shop', 'log'].includes(S.ui.tab) ? S.ui.tab : 'list' };
-history.replaceState(first, '');
-show(first);
+// 共有リンク（?r=ID）で開いたときは、一覧の上にそのレシピを開く（戻るで一覧へ）
+const sharedId = (() => { try { return new URLSearchParams(location.search).get('r'); } catch (e) { return null; } })();
+if (sharedId && byId(sharedId)) {
+  const base = { tab: 'list' };
+  history.replaceState(base, '', location.pathname);
+  show(base);
+  history.pushState({ tab: 'list', id: sharedId }, '');
+  show({ tab: 'list', id: sharedId });
+} else {
+  history.replaceState(first, '', sharedId ? location.pathname : undefined);
+  show(first);
+  if (sharedId) toast('このレシピは見つかりませんでした');
+}
 updateBadge();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('./sw.js');
