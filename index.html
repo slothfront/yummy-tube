@@ -238,6 +238,7 @@ h2{color:var(--gold);text-align:left;font-size:26px;letter-spacing:.04em;border-
 .stars{color:#9a7400}
 .dt,.facts,.serv{color:var(--card)} .dt .by{color:var(--pale)}
 .back{color:var(--gold);font-weight:700}
+.ing .q .x{font-size:.85em;background:var(--gold);color:var(--pitch);padding:0 4px;margin-left:2px;font-weight:700}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .share{border:2px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:14px;padding:4px 12px;min-height:36px;letter-spacing:.04em}
 .share:active{background:var(--gold);color:var(--pitch)}
@@ -329,7 +330,13 @@ function fmt(x, unit) {
   return String(Math.round(x * 10) / 10);
 }
 function amount(i, k) {
-  if (i.q == null) return esc(i.u || '');
+  // 数字の無い量（小鉢1杯・ひとつかみ など）も、人数を変えたら「×2」のように倍率を添える（2026-12-06 本人「たらこの量が変わってない」）。
+  // 適量・少々・好みで・「〜と同じ」「箱の分量どおり」のように倍にしても意味のないものは添えない
+  if (i.q == null) {
+    const u = i.u || '';
+    if (Math.abs(k - 1) < 1e-9 || !u || /適量|少々|少し|好み|適宜|同じ|どおり|通り/.test(u)) return esc(u);
+    return esc(u) + '<span class="x"> ×' + esc(fmt(k, '個')) + '</span>';
+  }
   const a = fmt(i.q * k, i.u);
   let s = i.pre ? i.u + a : a + (i.u || '');
   if (i.q2 != null) s += '（' + fmt(i.q2 * k, i.u2) + (i.u2 || '') + '）';
@@ -486,7 +493,7 @@ function closeSheet(silent) { const s = $('#sheet'); if (s) s.remove(); }
 function addShop(r, n) {
   const k = n / r.base;
   S.shop = S.shop.filter(g => g.id !== r.id);
-  S.shop.push({ id: r.id, serv: n, items: r.ing.filter(i => !i.h).map(i => ({ n: i.n, q: amount(i, k), done: false })) });
+  S.shop.push({ id: r.id, serv: n, items: r.ing.filter(i => !i.h).map(i => ({ n: i.n, q: amount(i, k).replace(/<[^>]+>/g, ''), done: false })) });
   save(); updateBadge(); toast('買い物リストに入れました（' + n + '人前）');
 }
 function renderShop() {
