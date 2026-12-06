@@ -238,6 +238,7 @@ h2{color:var(--gold);text-align:left;font-size:26px;letter-spacing:.04em;border-
 .stars{color:#9a7400}
 .dt,.facts,.serv{color:var(--card)} .dt .by{color:var(--pale)}
 .back{color:var(--gold);font-weight:700}
+.scn .sc,.steps .sc{background:var(--gold);color:var(--pitch);padding:0 3px;font-weight:700}
 .ing .q .x{font-size:.85em;background:var(--gold);color:var(--pitch);padding:0 4px;margin-left:2px;font-weight:700}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .share{border:2px solid var(--gold);background:transparent;color:var(--gold);font-weight:700;font-size:14px;padding:4px 12px;min-height:36px;letter-spacing:.04em}
@@ -343,6 +344,35 @@ function amount(i, k) {
   return esc(s);
 }
 const servOf = r => S.serv[r.id] || r.base;
+// 作り方の文の中の量も人数に合わせる（2026-12-06 本人「作り方も人数に合わせて分量変えて」）。
+// 変えるのは「量の単位」が付いた数だけ（g・ml・個・本・大さじ…）。時間（分・秒）・火力（W）・長さ（cm・mm）・温度は変えない。
+// 「1個ずつ」「1人前2個」のような、人数で変わらない数も変えない。変えた数は金の印で示す
+const NUM = '(\\d+(?:\\.\\d+)?(?:と\\d+/\\d+)?|\\d+/\\d+)';
+const AMT_UNIT = '(kg|g|ml|mL|cc|L|個|枚|本|片|合|尾|粒|腹|束|袋|玉|かけ|切れ|株|缶|パック|杯|振り)';
+const RE_SPOON = new RegExp('(大さじ|小さじ|カップ)' + NUM, 'g');
+const RE_AMT = new RegExp(NUM + '(?:([〜~])' + NUM + ')?' + AMT_UNIT, 'g');
+function parseNum(t) {
+  let m = t.match(/^(\d+)と(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3];
+  m = t.match(/^(\d+)\/(\d+)$/); if (m) return m[1] / m[2];
+  return parseFloat(t);
+}
+function scaleText(t, k) {
+  if (Math.abs(k - 1) < 1e-9 || !t) return t;
+  const keep = (src, off, len) => {
+    const before = src.slice(Math.max(0, off - 3), off), after = src.slice(off + len, off + len + 2);
+    return /ずつ/.test(after) || /人前|人分/.test(before) || /[\d.]$/.test(before);
+  };
+  const mark = v => '<span class="sc">' + v + '</span>';
+  // HTMLのタグの中は触らない
+  return t.split(/(<[^>]+>)/).map(part => part.startsWith('<') ? part : part
+    .replace(RE_SPOON, (m, u, n, off, src) => keep(src, off, m.length) ? m : u + mark(fmt(parseNum(n) * k, u)))
+    .replace(RE_AMT, (m, n1, sep, n2, u, off, src) => {
+      if (keep(src, off, m.length)) return m;
+      const a = fmt(parseNum(n1) * k, u);
+      return mark(n2 ? a + sep + fmt(parseNum(n2) * k, u) : a) + u;
+    })).join('');
+}
+
 
 /* ---------- 記録のまとめ ---------- */
 function stat(id) {
@@ -422,7 +452,7 @@ function renderDetail(id, tab) {
       r.qtips.map(t => '<li>' + esc(t.t) + (t.q ? '<span class="qq">「' + esc(t.q) + '」' + (t.likes ? '（いいね' + t.likes + '）' : '') + '</span>' : '') + '</li>').join('') + '</ul></div>' : '') +
     '<div class="box"><ul class="ing">' + r.ing.map(i => i.h ? '<li class="ih">' + esc(i.h) + '</li>' : '<li><span class="a">' + esc(i.n) + (i.m ? '<span class="m">' + esc(i.m) + '</span>' : '') + '</span><span class="q">' + amount(i, k) + '</span></li>').join('') + '</ul></div>' +
     '<button class="btn" id="toShop">買い物リストに入れる（' + n + '人前）</button>' +
-    '<h2>作り方</h2><div class="box"><ol class="steps">' + r.steps.map(s => s.h ? '<li class="sh">' + esc(s.h) + '</li>' : '<li>' + s.t + (s.at && r.video ? '<a class="at" href="' + ytUrl(r.video, s.at) + '" target="_blank" rel="noopener">▶' + esc(s.at) + '</a>' : '') + '</li>').join('') + '</ol></div>' +
+    '<h2>作り方</h2>' + (n !== r.base ? '<p class="note scn">文の中の量を' + n + '人前に合わせました（<span class="sc">金の印</span>）。時間と火加減は動画のまま。量が増えると火の通りに時間がかかることがあります</p>' : '') + '<div class="box"><ol class="steps">' + r.steps.map(s => s.h ? '<li class="sh">' + esc(s.h) + '</li>' : '<li>' + scaleText(s.t, k) + (s.at && r.video ? '<a class="at" href="' + ytUrl(r.video, s.at) + '" target="_blank" rel="noopener">▶' + esc(s.at) + '</a>' : '') + '</li>').join('') + '</ol></div>' +
     (r.tips && r.tips.length ? '<h2>コツ</h2><ul class="plain">' + r.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') +
     (r.alt && r.alt.length ? '<h2>アレンジ・ほかの焼き方</h2><ul class="plain">' + r.alt.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') +
     (r.unsure && r.unsure.length ? '<p class="note">動画で分からなかった所：' + r.unsure.map(esc).join('／') + '</p>' : '') +
