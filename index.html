@@ -498,6 +498,8 @@ function renderShop() {
       g.items.map((it, ii) => '<label class="chk' + (it.done ? ' done' : '') + '"><input type="checkbox" data-g="' + gi + '" data-i="' + ii + '"' + (it.done ? ' checked' : '') + '><span class="a">' + esc(it.n) + '</span><span class="q">' + it.q + '</span></label>').join('') +
       '<button class="btn sm" data-rm="' + gi + '">このレシピを外す</button></div>';
   }).join('') + '</div>' +
+    '<div class="two"><button class="btn" id="toLine">LINEで送る</button><button class="btn" id="cpShop">文字をコピー</button></div>' +
+    '<p class="note">送るのはチェックしていないもの（まだ買うもの）だけです。</p>' +
     '<div class="two"><button class="btn" id="clrDone">チェック済みを消す</button><button class="btn" id="clrAll">全部消す</button></div>';
   el.querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => {
     S.shop[+c.dataset.g].items[+c.dataset.i].done = c.checked; save(); c.closest('.chk').classList.toggle('done', c.checked); updateBadge();
@@ -507,6 +509,30 @@ function renderShop() {
     S.shop.forEach(g => g.items = g.items.filter(i => !i.done)); S.shop = S.shop.filter(g => g.items.length); save(); renderShop(); updateBadge();
   };
   $('#clrAll').onclick = () => { if (confirm('買い物リストを全部消しますか？')) { S.shop = []; save(); renderShop(); updateBadge(); } };
+  $('#toLine').onclick = () => {
+    const s = shopText(); if (!s) return toast('まだ買うものがありません');
+    location.href = 'https://line.me/R/share?text=' + encodeURIComponent(s);   // LINEが開き、送る相手を選ぶ
+  };
+  $('#cpShop').onclick = async () => {
+    const s = shopText(); if (!s) return toast('まだ買うものがありません');
+    try { await navigator.clipboard.writeText(s); toast('コピーしました。LINEなどに貼りつけて送れます'); }
+    catch (e) { prompt('この文字をコピーして送ってください', s); }
+  };
+}
+// 送る文字：チェックしていないものだけ、料理ごとに
+const unesc = s => String(s).replace(/&(amp|lt|gt|quot|#39);/g, (m, c) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[c]));
+function shopText() {
+  const d = new Date(), out = [];
+  S.shop.forEach(g => {
+    const left = g.items.filter(i => !i.done);
+    if (!left.length) return;
+    const r = byId(g.id);
+    out.push('【' + (r ? r.name : 'レシピ') + '　' + g.serv + '人前】');
+    left.forEach(i => out.push('・' + i.n + (i.q ? '　' + unesc(i.q) : '')));
+    out.push('');
+  });
+  if (!out.length) return '';
+  return '🛒 買い物リスト（' + (d.getMonth() + 1) + '/' + d.getDate() + '）\n\n' + out.join('\n').trim();
 }
 function updateBadge() {
   const n = S.shop.reduce((a, g) => a + g.items.filter(i => !i.done).length, 0);
