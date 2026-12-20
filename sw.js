@@ -4,7 +4,7 @@
 // - 字（Google Fonts）：一度読めたものは控えておき、ネットが無くても同じ字で出す
 // - 動画のサムネイル：一度出たものは控えておく（ネットが無くても一覧に絵が出る）
 // 作った記録・買い物リスト（localStorage）には触らない。
-const CACHE = 'yummytube-v8';
+const CACHE = 'yummytube-v9';
 const PAGE = './';
 const WAIT_MS = 3000; // ネットがこれ以上遅いときは控えを出す
 
@@ -56,8 +56,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // 字（Google Fonts）とサムネイル：控えがあればそれ、無ければ取りに行って控える
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || url.hostname === 'i.ytimg.com') {
+  // 字（Google Fonts）とサムネイル・自分の絵（img/）：控えがあればそれ、無ければ取りに行って控える
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || url.hostname === 'i.ytimg.com'
+      || (url.origin === location.origin && url.pathname.includes('/img/'))) {
     e.respondWith(
       caches.open(CACHE).then((c) =>
         c.match(req).then((hit) => hit || fetch(req).then((res) => {
